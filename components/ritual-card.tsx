@@ -54,7 +54,7 @@ export const RitualCard: React.FC<RitualCardProps> = ({ ritual }) => {
       {/* Visual Showcase */}
       <div className="relative aspect-4/3 w-full bg-white overflow-hidden">
         <Link
-          href={`/rituals/${ritual.slug}`}
+          href={`/wellness/${ritual.slug}`}
           className="block w-full h-full relative"
         >
           {/* Primary Image */}
@@ -130,7 +130,7 @@ export const RitualCard: React.FC<RitualCardProps> = ({ ritual }) => {
         <div>
           {/* Title */}
           <Link
-            href={`/rituals/${ritual.slug}`}
+            href={`/wellness/${ritual.slug}`}
             className="block group-hover:text-[#30473B] transition-colors"
           >
             <h3 className="font-serif text-lg text-[#252A25] font-normal leading-snug">

@@ -1,26 +1,16 @@
-import { RitualDossier } from "@/components/ritual-dossier";
 import { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Clock,
-  ShieldCheck,
-  Check,
-  Sparkles,
-  MapPin,
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Compass,
-} from "lucide-react";
-import { published, products } from "@/server/modules/content/public";
-import { metadata, jsonLd } from "@/server/modules/content/seo";
+import { published } from "@/server/modules/content/public";
+import { metadata as seoMetadata, jsonLd } from "@/server/modules/content/seo";
 import { origin } from "@/server/security/http";
+import {
+  getStorefrontProductBySlug,
+  toRitualFormulation,
+} from "@/lib/storefront-catalog";
+import { WellnessProductDossier } from "@/components/wellness-product-dossier";
+
 export const dynamic = "force-dynamic";
-import { EditorialImage } from "@/components/editorial-image";
-import { RitualCard } from "@/components/ritual-card";
-import { RitualDetailInteractive } from "./interactive-client";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -28,27 +18,39 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return metadata(await published("products", slug), `/rituals/${slug}`);
+  const record = await published("products", slug);
+  if (record) {
+    return seoMetadata(record, `/wellness/${slug}`);
+  }
+  const storefront = getStorefrontProductBySlug(slug);
+  if (storefront) {
+    return {
+      title: `${storefront.title} | The Wellness House`,
+      description: storefront.benefit,
+      alternates: { canonical: `/wellness/${slug}` },
+    };
+  }
+  return { title: "Product Not Found | The Wellness House" };
 }
 
 export default async function RitualDetailPage({ params }: Props) {
   const { slug } = await params;
   const record = await published("products", slug);
+  const storefront = getStorefrontProductBySlug(slug);
+
   const ritual = record
     ? ({
         ...record.content,
         id: record.id,
         slug: record.slug,
       } as import("@/lib/types").RitualFormulation)
-    : null;
+    : storefront
+      ? toRitualFormulation(storefront)
+      : null;
 
   if (!ritual) {
     notFound();
   }
-
-  const related = (await products())
-    .filter((r) => r.id !== ritual.id)
-    .slice(0, 3);
 
   return (
     <>
@@ -59,13 +61,13 @@ export default async function RitualDetailPage({ params }: Props) {
           __html: jsonLd({
             "@context": "https://schema.org",
             "@type": "Product",
-            name: ritual.title,
-            description: ritual.subtitle,
-            url: origin() + "/rituals/" + slug,
+            name: storefront?.title || ritual.title,
+            description: storefront?.benefit || ritual.subtitle,
+            url: origin() + "/wellness/" + slug,
           }),
         }}
       />
-      <RitualDossier ritual={ritual} related={related} />
+      <WellnessProductDossier ritual={ritual} />
     </>
   );
 }
