@@ -32,25 +32,33 @@ export const RitualDetailInteractive: React.FC<Props> = ({ ritual }) => {
   const rawImages =
     ritual.galleryImages && ritual.galleryImages.length > 0
       ? ritual.galleryImages
-      : [
-          ritual.imageUrl ||
-            "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80",
-        ];
+      : ritual.imageUrl
+        ? [ritual.imageUrl]
+        : [];
 
-  const galleryMedia: GalleryMediaItem[] = [
-    ...rawImages.map((img, idx) => ({
-      type: "image" as const,
-      url: img,
-      alt: `${ritual.title} - view ${idx + 1}`,
-    })),
-    {
-      type: "video" as const,
-      url: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-woman-preparing-green-tea-42939-large.mp4",
-      posterUrl: rawImages[0],
-      title: "Product demonstration",
-      alt: `${ritual.title} demonstration`,
-    },
-  ];
+  const galleryMedia: GalleryMediaItem[] =
+    rawImages.length > 0
+      ? [
+          ...rawImages.map((img, idx) => ({
+            type: "image" as const,
+            url: img,
+            alt: `${ritual.title} - view ${idx + 1}`,
+          })),
+          {
+            type: "video" as const,
+            url: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-woman-preparing-green-tea-42939-large.mp4",
+            posterUrl: rawImages[0],
+            title: "Product demonstration",
+            alt: `${ritual.title} demonstration`,
+          },
+        ]
+      : [
+          {
+            type: "image" as const,
+            url: "",
+            alt: ritual.title,
+          },
+        ];
 
   const [supplyFormat, setSupplyFormat] = useState("standard-30");
   const [isAdding, setIsAdding] = useState(false);

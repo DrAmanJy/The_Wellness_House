@@ -28,6 +28,23 @@ export const RITUAL_PRICES: Record<string, number> = {
   "complete-everyday-sanctuary-suite": 6200,
   "seasonal-circadian-trio": 4600,
   "artisan-botanical-soap-flight": 2200,
+
+  // Gummies, Protein Powders & Daily Tablets
+  "kids-multivitamin-gummies": 699,
+  "woman-multivitamin-gummies": 799,
+  "man-multivitamin-gummies": 799,
+  "shilajit-gummies": 999,
+  "eye-care-gummies": 749,
+  "kids-protein-powder": 1199,
+  "moms-dha-protein-powder": 1399,
+  "liver-detox-tablet": 899,
+  "after-alcohol-tablet": 799,
+  "pantonex-dsr": 240,
+  "rabnex-dsr": 260,
+  "cifnex-200mg": 220,
+  "nexclav-cv-625mg": 320,
+  "zithnex-500mg": 280,
+  "acenex-sp": 190,
 };
 
 /**

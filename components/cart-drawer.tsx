@@ -173,10 +173,7 @@ export const CartDrawer: React.FC = () => {
                                 className="w-[88px] h-[88px] rounded-xl overflow-hidden bg-[#F5F1E8] shrink-0 block"
                               >
                                 <EditorialImage
-                                  src={
-                                    ritual.imageUrl ||
-                                    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=400&q=80"
-                                  }
+                                  src={ritual.imageUrl}
                                   alt={ritual.title}
                                   fallbackVariant={ritual.artVariant}
                                   aspectClassName="w-full h-full"

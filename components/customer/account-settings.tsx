@@ -711,7 +711,7 @@ function SettingsContent({ section }: { section: string }) {
                     className="p-4 sm:p-5 rounded-2xl border border-[#30473B]/10 bg-[#FAF7F2]/40 hover:bg-white transition-all flex flex-col justify-between space-y-4"
                   >
                     <div className="flex items-start gap-3.5">
-                      {imageUrl && (
+                      {imageUrl ? (
                         <div className="w-16 h-16 rounded-xl bg-[#FAF7F2] border border-[#30473B]/10 overflow-hidden shrink-0">
                           <img
                             src={imageUrl}
@@ -719,6 +719,11 @@ function SettingsContent({ section }: { section: string }) {
                             className="w-full h-full object-cover"
                           />
                         </div>
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="w-16 h-16 rounded-xl bg-[#EFECE5] border border-[#30473B]/10 shrink-0 animate-pulse"
+                        />
                       )}
                       <div className="space-y-1 min-w-0">
                         <Link

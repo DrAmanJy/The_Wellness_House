@@ -31,7 +31,6 @@ test('ritual formulations have rich botanical actives and components', () => {
     assert.ok(ritual.botanicalActives.length >= 2, `Ritual ${ritual.id} must have >= 2 botanical actives`);
     assert.ok(ritual.components.length >= 1, `Ritual ${ritual.id} must have at least 1 component`);
     assert.ok(ritual.stepByStepProtocol.length >= 2, `Ritual ${ritual.id} must have >= 2 protocol steps`);
-    assert.ok(ritual.imageUrl, `Ritual ${ritual.id} must have an imageUrl`);
   }
 });
 

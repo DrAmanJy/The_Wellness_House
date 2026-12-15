@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { BotanicalArt } from '@/components/botanical-art';
 
 interface EditorialImageProps {
-  src: string;
+  src?: string | null;
   alt: string;
   fallbackVariant?:
     | 'hero_wellness'
@@ -39,6 +39,28 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
 }) => {
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+
+  if (!src) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`relative overflow-hidden bg-[#EFECE5] ${aspectClassName} ${className}`}
+      >
+        <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#EFECE5] via-[#E5DFD3] to-[#EFECE5]" />
+        <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-4 gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#30473B]/10 animate-pulse" />
+          <div className="w-24 h-2.5 rounded-full bg-[#30473B]/10 animate-pulse" />
+          <div className="w-16 h-2 rounded-full bg-[#30473B]/8 animate-pulse" />
+        </div>
+        {caption && (
+          <div className="absolute bottom-3 left-3 right-3 text-[10px] font-mono tracking-widest uppercase text-[#FAF7F2] bg-[#203128]/70 backdrop-blur-xs px-2.5 py-1.5 rounded-sm z-10">
+            {caption}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`relative overflow-hidden bg-[#EFECE5] ${aspectClassName} ${className}`}>
