@@ -173,16 +173,20 @@ const server = createServer((req, res) => {
         }
       }
       const entityPath = pathname.match(
-        /^\/(rituals|journal|collections)\/([^/]+)$/,
+        /^\/(rituals|wellness|journal|collections)\/([^/]+)$/,
       );
       if (entityPath) {
         try {
           const kind =
-            entityPath[1] === "rituals"
+            entityPath[1] === "rituals" || entityPath[1] === "wellness"
               ? "products"
               : (entityPath[1] as "journal" | "collections");
           const entity = await published(kind, entityPath[2]);
-          if (!entity && entityPath[1] !== "collections") {
+          if (
+            !entity &&
+            entityPath[1] !== "collections" &&
+            entityPath[1] !== "wellness"
+          ) {
             missing();
             return;
           }
@@ -192,6 +196,9 @@ const server = createServer((req, res) => {
       }
       const fixed = new Set([
         "",
+        "shop",
+        "daily-wellness",
+        "wellness",
         "rituals",
         "collections",
         "journal",
