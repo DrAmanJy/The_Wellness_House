@@ -75,6 +75,9 @@ export const WellnessProductInteractive: React.FC<Props> = ({
   const basePriceInr = storefrontProduct?.price ?? getRitualPrice(ritual.slug);
   const unitPriceMinor =
     standardVariant?.priceMinor ?? String(basePriceInr * 100);
+  const sellingInr = Math.round(Number(unitPriceMinor) / 100);
+  const hasValidDiscount = profile.mrpPrice > sellingInr;
+  const actualSavings = hasValidDiscount ? profile.mrpPrice - sellingInr : 0;
   const mrpPriceMinor = String(profile.mrpPrice * 100);
 
   const handleAddToCart = async () => {
@@ -223,7 +226,7 @@ export const WellnessProductInteractive: React.FC<Props> = ({
           ))}
         </div>
 
-        {/* Promo Offer Banner */}
+        {/* Delivery & Quality Assurance Banner */}
         <div className="rounded-xl bg-[#EDF2EE] border border-[#1F3A2E]/25 px-4 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#1F3A2E]">
           <Tag className="w-4 h-4 shrink-0" />
           <span>{profile.promoBanner}</span>
@@ -252,12 +255,16 @@ export const WellnessProductInteractive: React.FC<Props> = ({
             <span className="text-3xl font-bold text-[#1C221F] tabular-nums">
               {money(unitPriceMinor)}
             </span>
-            <span className="text-base text-[#5C6460] line-through tabular-nums">
-              {money(mrpPriceMinor)}
-            </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EDF2EE] text-[#1F3A2E] border border-[#1F3A2E]/20">
-              Save ₹{profile.savingsAmount}
-            </span>
+            {hasValidDiscount && (
+              <>
+                <span className="text-base text-[#5C6460] line-through tabular-nums">
+                  {money(mrpPriceMinor)}
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EDF2EE] text-[#1F3A2E] border border-[#1F3A2E]/20">
+                  Save ₹{actualSavings}
+                </span>
+              </>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C6460]">
             <span className="font-semibold text-[#1F3A2E]">

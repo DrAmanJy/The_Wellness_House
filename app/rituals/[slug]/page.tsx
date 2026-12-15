@@ -9,6 +9,7 @@ import {
   toRitualFormulation,
 } from "@/lib/storefront-catalog";
 import { WellnessProductDossier } from "@/components/wellness-product-dossier";
+import { RitualDossier } from "@/components/ritual-dossier";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,11 @@ export default async function RitualDetailPage({ params }: Props) {
           }),
         }}
       />
-      <WellnessProductDossier ritual={ritual} />
+      {storefront ? (
+        <WellnessProductDossier ritual={ritual} />
+      ) : (
+        <RitualDossier ritual={ritual} />
+      )}
     </>
   );
 }

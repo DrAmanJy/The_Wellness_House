@@ -128,6 +128,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Daily energy, skin, hair, and bone support for women.",
     healthNeeds: ["women"],
     price: getRitualPrice("woman-multivitamin-gummies"),
+    mrpPrice: 949,
     packSize: "30 Pectin Gummies",
     imageUrl: "/images/products/woman-multivitamin-gummies/front.webp",
     galleryImages: [
@@ -159,6 +160,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Daily stamina, focus, and immune support for men.",
     healthNeeds: ["men"],
     price: getRitualPrice("man-multivitamin-gummies"),
+    mrpPrice: 949,
     packSize: "30 Pectin Gummies",
     imageUrl: "/images/products/man-multivitamin-gummies/front.webp",
     galleryImages: [
@@ -187,6 +189,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Natural strength, vitality, and everyday stamina.",
     healthNeeds: ["men"],
     price: getRitualPrice("shilajit-gummies"),
+    mrpPrice: 1099,
     isBestseller: true,
     packSize: "30 Pectin Gummies",
     imageUrl: "/images/products/shilajit-gummies/front.webp",
@@ -219,6 +222,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Digital screen strain and daily vision protection.",
     healthNeeds: ["eye", "kids", "women", "men"],
     price: getRitualPrice("eye-care-gummies"),
+    mrpPrice: 899,
     packSize: "30 Pectin Gummies",
     imageUrl: "/images/products/eye-care-gummies/front.webp",
     galleryImages: [
@@ -250,7 +254,8 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Balanced protein and essential nutrients for growing kids.",
     healthNeeds: ["kids"],
     price: getRitualPrice("kids-protein-powder"),
-    packSize: "200g Canister",
+    mrpPrice: 1499,
+    packSize: "400g Canister",
     imageUrl: "/7.3.jpeg",
     galleryImages: ["/7.3.jpeg", "/7.1.jpeg", "/7.2.jpeg"],
     activeIngredients:
@@ -278,7 +283,8 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Pregnancy and postnatal nutritional support enriched with DHA.",
     healthNeeds: ["women"],
     price: getRitualPrice("moms-dha-protein-powder"),
-    packSize: "200g Canister",
+    mrpPrice: 1599,
+    packSize: "400g Canister",
     imageUrl: "/8.3.jpeg",
     galleryImages: ["/8.3.jpeg", "/8.1.jpeg", "/8.2.jpeg"],
     activeIngredients:
@@ -306,6 +312,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Daily liver cleanse and healthy digestion support.",
     healthNeeds: ["liver"],
     price: getRitualPrice("liver-detox-tablet"),
+    mrpPrice: 799,
     packSize: "30 Tablets",
     imageUrl: "/images/products/liver-detox-tablet.jpg",
     galleryImages: ["/images/products/liver-detox-tablet.jpg"],
@@ -334,6 +341,7 @@ export const STOREFRONT_PRODUCTS: StorefrontProduct[] = [
     benefit: "Next-morning hydration, liver support, and recovery.",
     healthNeeds: ["liver"],
     price: getRitualPrice("after-alcohol-tablet"),
+    mrpPrice: 749,
     packSize: "30 Tablets",
     imageUrl: "/images/products/after-alcohol-tablet.jpg",
     galleryImages: ["/images/products/after-alcohol-tablet.jpg"],

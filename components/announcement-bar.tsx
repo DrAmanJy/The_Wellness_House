@@ -9,8 +9,8 @@ export const AnnouncementBar: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto flex items-center justify-center">
         <span>
-          Science-Backed Daily Nutrition & Trusted Medicines · Free Delivery
-          Above ₹499
+          Complimentary delivery on orders above ₹499 &nbsp;•&nbsp;
+          Pharmacist-verified prescription fulfillment
         </span>
       </div>
     </div>

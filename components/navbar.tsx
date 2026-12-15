@@ -134,18 +134,14 @@ export const Navbar: React.FC = () => {
   return (
     <header
       ref={navRef}
-      className={`sticky top-0 z-40 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
         isScrolled
-          ? "bg-[#FAF8F3]/95 backdrop-blur-lg border-b border-[#1F3A2E]/10 shadow-xs"
-          : "bg-[#F7F5EE] border-b border-[#1F3A2E]/8"
+          ? "bg-[#F7F5EE]/95 backdrop-blur border-b border-[#DCD8CC] shadow-xs"
+          : "bg-[#F7F5EE] border-b border-[#DCD8CC]"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className={`flex items-center justify-between gap-4 sm:gap-6 transition-all duration-300 ${
-            isScrolled ? "h-16" : "h-20"
-          }`}
-        >
+        <div className="flex items-center justify-between gap-4 sm:gap-6 h-20">
           {/* Mobile Menu Toggle */}
           <div className="flex items-center lg:hidden">
             <button
@@ -179,9 +175,7 @@ export const Navbar: React.FC = () => {
               width={240}
               height={72}
               priority
-              className={`w-auto object-contain mix-blend-multiply select-none transition-all duration-300 ${
-                isScrolled ? "h-10 sm:h-11" : "h-11 sm:h-12 md:h-14"
-              }`}
+              className="w-auto object-contain mix-blend-multiply select-none h-11 sm:h-12 md:h-14"
             />
           </Link>
 

@@ -22,15 +22,6 @@ type FilterPillKey =
   | "recovery"
   | "rx";
 
-const FILTER_PILLS: { key: FilterPillKey; label: string }[] = [
-  { key: "all", label: "All (15)" },
-  { key: "daily-wellness", label: "Daily Wellness" },
-  { key: "gummies", label: "Gummies" },
-  { key: "protein", label: "Protein" },
-  { key: "recovery", label: "Liver & Recovery" },
-  { key: "rx", label: "Medicines (Rx)" },
-];
-
 /** Indian vegetarian green-dot square indicator */
 const VegIndicator: React.FC = () => (
   <span
@@ -49,7 +40,6 @@ export const StorefrontCatalog: React.FC = () => {
 
   const [activeFilter, setActiveFilter] = useState<FilterPillKey>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchExpanded, setSearchExpanded] = useState(false);
   const [addingSlug, setAddingSlug] = useState<string | null>(null);
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
 
@@ -234,11 +224,11 @@ export const StorefrontCatalog: React.FC = () => {
         <div className="relative rounded-3xl bg-gradient-to-br from-[#E6ECE7] via-[#EDF2EE] to-[#F3EFE6] border border-[#DCD8CC] px-6 py-10 sm:py-12 text-center overflow-hidden">
           <div className="max-w-2xl mx-auto space-y-3 relative z-10">
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#1C221F] leading-tight">
-              Get 10% OFF + Free Delivery on Daily Wellness
+              Daily Wellness &amp; Trusted Pharmacy Care
             </h1>
             <p className="text-sm sm:text-base text-[#5C6460]">
-              Use code <strong className="text-[#1F3A2E]">WELLNESS10</strong> at
-              checkout • Valid on all gummies, proteins &amp; recovery packs
+              Complimentary delivery on orders above ₹499 • Valid on all
+              gummies, proteins &amp; recovery packs
             </p>
           </div>
 
@@ -272,65 +262,6 @@ export const StorefrontCatalog: React.FC = () => {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-          2. CENTERED PILL FILTER BAR & INLINE SEARCH
-         ═══════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Horizontal Scrollable Pill Filter Bar */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 lg:flex-wrap lg:justify-center flex-1">
-            {FILTER_PILLS.map((pill) => {
-              const isActive = activeFilter === pill.key;
-              return (
-                <button
-                  key={pill.key}
-                  type="button"
-                  onClick={() => setActiveFilter(pill.key)}
-                  className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-[#1F3A2E] text-white border border-[#1F3A2E]"
-                      : "bg-white border border-[#DCD8CC] text-[#1C221F] hover:border-[#1F3A2E]"
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Compact Expandable Inline Search */}
-          <div className="flex items-center justify-end shrink-0">
-            <div
-              className={`relative transition-all duration-200 ${
-                searchExpanded || searchQuery ? "w-full lg:w-72" : "w-full lg:w-64"
-              }`}
-            >
-              <Search className="w-4 h-4 text-[#5C6460] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setSearchExpanded(true)}
-                onBlur={() => setSearchExpanded(false)}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by product, nutrient, or symptom..."
-                aria-label="Search by product, nutrient, or symptom"
-                className="w-full pl-9 pr-8 py-2 rounded-full bg-white border border-[#DCD8CC] text-xs sm:text-sm text-[#1C221F] placeholder:text-[#5C6460] focus:outline-hidden focus:border-[#1F3A2E]"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C6460] hover:text-[#1C221F]"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════════════════════════════════════════
           3. DAILY WELLNESS 4-COLUMN BENTO GRID (ITEMS 1–9)
          ═══════════════════════════════════════════════════════════ */}
       {activeFilter !== "rx" && (
@@ -338,7 +269,7 @@ export const StorefrontCatalog: React.FC = () => {
           id="daily-wellness"
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24 space-y-6"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1C221F]">
                 Daily Wellness &amp; Nutrition
@@ -348,9 +279,44 @@ export const StorefrontCatalog: React.FC = () => {
                 prescription required.
               </p>
             </div>
-            <span className="text-xs font-medium text-[#5C6460]">
-              Showing {wellnessProducts.length} products
-            </span>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+              {activeFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveFilter("all")}
+                  className="w-fit px-3.5 py-2 rounded-full bg-white border border-[#DCD8CC] text-xs font-medium text-[#1C221F] hover:border-[#1F3A2E] cursor-pointer"
+                >
+                  Show All 15 Products
+                </button>
+              )}
+
+              <div className="relative w-full sm:w-80 md:w-96">
+                <Search className="w-4 h-4 text-[#5C6460] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by product, nutrient, or symptom..."
+                  aria-label="Search by product, nutrient, or symptom"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-full bg-white border border-[#DCD8CC] text-xs sm:text-sm text-[#1C221F] placeholder:text-[#5C6460] focus:outline-hidden focus:border-[#1F3A2E]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C6460] hover:text-[#1C221F]"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <span className="text-xs font-medium text-[#5C6460] whitespace-nowrap">
+                Showing {wellnessProducts.length} products
+              </span>
+            </div>
           </div>
 
           {wellnessProducts.length === 0 ? (

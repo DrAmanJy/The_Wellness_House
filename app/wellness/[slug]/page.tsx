@@ -35,8 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WellnessProductPage({ params }: Props) {
   const { slug } = await params;
-  const record = await published("products", slug);
   const storefront = getStorefrontProductBySlug(slug);
+  if (!storefront) {
+    notFound();
+  }
+  const record = await published("products", slug);
 
   const ritual = record
     ? ({
@@ -44,13 +47,7 @@ export default async function WellnessProductPage({ params }: Props) {
         id: record.id,
         slug: record.slug,
       } as import("@/lib/types").RitualFormulation)
-    : storefront
-      ? toRitualFormulation(storefront)
-      : null;
-
-  if (!ritual) {
-    notFound();
-  }
+    : toRitualFormulation(storefront);
 
   return (
     <>

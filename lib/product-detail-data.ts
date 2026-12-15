@@ -129,7 +129,7 @@ const KIDS_MULTIVITAMIN_PROFILE: ProductDetailProfile = {
     "Ten essential vitamins and minerals in a tasty, pectin-based strawberry gummy—formulated to support daily immunity, bone growth, and school-day focus.",
   unitSpecTag: "1 Bottle • 30 Strawberry Gummies",
   promoBanner:
-    "Extra 10% OFF | Use code: WELLNESS10 | + Free Delivery on Prepaid",
+    "Free Delivery on Orders Above ₹499 · Lab-Tested & FSSAI Certified",
   mrpPrice: 899,
   savingsAmount: 200,
   perServingText: "₹23 / gummy",
@@ -382,7 +382,7 @@ function buildGenericWellnessProfile(p: StorefrontProduct): ProductDetailProfile
     unitSpecTag: `1 Pack • ${p.packSize}${p.flavour ? ` • ${p.flavour}` : p.format ? ` • ${p.format}` : ""}`,
     promoBanner: p.rxRequired
       ? "Pharmacist-Verified Rx Care | Sealed Pharmacy Strip | Safe Doorstep Delivery"
-      : "Extra 10% OFF | Use code: WELLNESS10 | + Free Delivery on Prepaid",
+      : "Free Delivery on Orders Above ₹499 · Lab-Tested & FSSAI Certified",
     mrpPrice,
     savingsAmount,
     perServingText: perServing,
