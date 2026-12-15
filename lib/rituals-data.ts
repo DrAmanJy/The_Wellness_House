@@ -605,6 +605,11 @@ export const RITUAL_FORMULATIONS: RitualFormulation[] = [
     categoryLabel: 'Daily Gummies & Vitamins',
     circadianTime: '08:30 Post-Breakfast',
     badge: 'Strawberry Flavour',
+    imageUrl: '/images/products/kids-multivitamin-gummies/front.webp',
+    galleryImages: [
+      '/images/products/kids-multivitamin-gummies/front.webp',
+      '/images/products/kids-multivitamin-gummies/jars.webp'
+    ],
     sensoryProfile: {
       aroma: 'Natural ripe strawberry',
       texture: 'Soft pectin chew',
@@ -673,6 +678,11 @@ export const RITUAL_FORMULATIONS: RitualFormulation[] = [
     categoryLabel: 'Daily Gummies & Vitamins',
     circadianTime: '08:30 Morning',
     badge: 'Orange Flavour',
+    imageUrl: '/images/products/woman-multivitamin-gummies/front.webp',
+    galleryImages: [
+      '/images/products/woman-multivitamin-gummies/front.webp',
+      '/images/products/woman-multivitamin-gummies/jars.webp'
+    ],
     sensoryProfile: {
       aroma: 'Zesty Nagpur orange',
       texture: 'Smooth fruit-pectin gummy',
@@ -741,6 +751,11 @@ export const RITUAL_FORMULATIONS: RitualFormulation[] = [
     categoryLabel: 'Daily Gummies & Vitamins',
     circadianTime: '08:30 Morning',
     badge: 'Blueberry Flavour',
+    imageUrl: '/images/products/man-multivitamin-gummies/front.webp',
+    galleryImages: [
+      '/images/products/man-multivitamin-gummies/front.webp',
+      '/images/products/man-multivitamin-gummies/jars.webp'
+    ],
     sensoryProfile: {
       aroma: 'Wild blueberry',
       texture: 'Firm, clean-bite pectin gummy',
@@ -809,6 +824,11 @@ export const RITUAL_FORMULATIONS: RitualFormulation[] = [
     categoryLabel: 'Adaptogenic & Vitality',
     circadianTime: '09:00 Morning',
     badge: 'Imli Flavour',
+    imageUrl: '/images/products/shilajit-gummies/front.webp',
+    galleryImages: [
+      '/images/products/shilajit-gummies/front.webp',
+      '/images/products/shilajit-gummies/jars.webp'
+    ],
     sensoryProfile: {
       aroma: 'Tangy roasted tamarind (imli)',
       texture: 'Soft resin-infused pectin gummy',
@@ -877,6 +897,11 @@ export const RITUAL_FORMULATIONS: RitualFormulation[] = [
     categoryLabel: 'Daily Gummies & Vitamins',
     circadianTime: '13:30 Post-Lunch',
     badge: 'Orange Flavour',
+    imageUrl: '/images/products/eye-care-gummies/front.webp',
+    galleryImages: [
+      '/images/products/eye-care-gummies/front.webp',
+      '/images/products/eye-care-gummies/jars.webp'
+    ],
     sensoryProfile: {
       aroma: 'Sweet Valencia orange',
       texture: 'Tender pectin gummy',

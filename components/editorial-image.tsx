@@ -21,6 +21,8 @@ interface EditorialImageProps {
     | 'botanical_press'
     | 'circadian_clock';
   className?: string;
+  imgClassName?: string;
+  fit?: 'cover' | 'contain';
   aspectClassName?: string;
   priority?: boolean;
   caption?: string;
@@ -32,6 +34,8 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
   alt,
   fallbackVariant = 'hero_wellness',
   className = '',
+  imgClassName = '',
+  fit = 'cover',
   aspectClassName = 'aspect-4/3',
   priority = false,
   caption,
@@ -75,7 +79,7 @@ export const EditorialImage: React.FC<EditorialImageProps> = ({
             referrerPolicy="no-referrer"
             onError={() => setHasError(true)}
             onLoad={() => setIsLoading(false)}
-            className={`object-cover transition-all duration-700 ${
+            className={`${fit === 'contain' ? 'object-contain' : 'object-cover'} transition-all duration-700 ${imgClassName} ${
               isLoading ? 'opacity-0 scale-102' : 'opacity-100 scale-100'
             }`}
           />

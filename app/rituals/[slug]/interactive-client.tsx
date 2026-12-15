@@ -38,20 +38,11 @@ export const RitualDetailInteractive: React.FC<Props> = ({ ritual }) => {
 
   const galleryMedia: GalleryMediaItem[] =
     rawImages.length > 0
-      ? [
-          ...rawImages.map((img, idx) => ({
-            type: "image" as const,
-            url: img,
-            alt: `${ritual.title} - view ${idx + 1}`,
-          })),
-          {
-            type: "video" as const,
-            url: "https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-woman-preparing-green-tea-42939-large.mp4",
-            posterUrl: rawImages[0],
-            title: "Product demonstration",
-            alt: `${ritual.title} demonstration`,
-          },
-        ]
+      ? rawImages.map((img, idx) => ({
+          type: "image" as const,
+          url: img,
+          alt: `${ritual.title} - view ${idx + 1}`,
+        }))
       : [
           {
             type: "image" as const,

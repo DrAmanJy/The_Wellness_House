@@ -33,7 +33,7 @@ export const AnimatedGallery: React.FC<AnimatedGalleryProps> = ({
   return (
     <div className="space-y-4">
       {/* Main Media Stage */}
-      <div className="relative rounded-3xl overflow-hidden border border-[#30473B]/10 bg-[#FAF7F2] shadow-xl aspect-4/3 flex items-center justify-center group">
+      <div className="relative rounded-3xl overflow-hidden border border-[#30473B]/10 bg-white shadow-xl aspect-4/3 flex items-center justify-center group">
         <AnimatePresence mode="wait">
           {currentItem.type === 'video' ? (
             <motion.div
@@ -67,7 +67,9 @@ export const AnimatedGallery: React.FC<AnimatedGalleryProps> = ({
                 alt={currentItem.alt}
                 fallbackVariant={fallbackVariant}
                 aspectClassName="w-full h-full"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-102"
+                fit="contain"
+                className="w-full h-full bg-white"
+                imgClassName="p-3 transition-transform duration-700 group-hover:scale-102"
                 priority={activeIndex === 0}
               />
             </motion.div>
@@ -118,7 +120,9 @@ export const AnimatedGallery: React.FC<AnimatedGalleryProps> = ({
                   alt={item.alt}
                   fallbackVariant={fallbackVariant}
                   aspectClassName="w-full h-full"
-                  className="w-full h-full object-cover"
+                  fit="contain"
+                  className="w-full h-full bg-white"
+                  imgClassName="p-1"
                 />
 
                 {item.type === 'video' && (

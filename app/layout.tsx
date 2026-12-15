@@ -80,6 +80,7 @@ export default async function RootLayout({
           <script
             nonce={(await headers()).get("x-nonce") || undefined}
             type="application/ld+json"
+            suppressHydrationWarning
             dangerouslySetInnerHTML={{
               __html: jsonLd({
                 "@context": "https://schema.org",

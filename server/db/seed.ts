@@ -60,7 +60,8 @@ await transaction(async (c) => {
     (p: (typeof RITUAL_FORMULATIONS)[number]) => boolean
   > = {
     "weight-management": (p) => p.category === "metabolic-balance",
-    gummies: (p) => p.category === "evening-restoration",
+    gummies: (p) =>
+      p.category === "evening-restoration" || p.artVariant === "gummies",
     soaps: (p) => p.category === "bath-and-body",
     bundles: (p) =>
       p.artVariant === "bundle_ritual" ||

@@ -52,7 +52,7 @@ export const RitualCard: React.FC<RitualCardProps> = ({ ritual }) => {
   return (
     <div className="group relative flex flex-col bg-[#FFFEFA] rounded-2xl overflow-hidden border border-[#30473B]/10 hover:border-[#30473B]/25 hover:shadow-lg transition-all duration-300">
       {/* Visual Showcase */}
-      <div className="relative aspect-4/3 w-full bg-[#FAF7F2] overflow-hidden">
+      <div className="relative aspect-4/3 w-full bg-white overflow-hidden">
         <Link
           href={`/rituals/${ritual.slug}`}
           className="block w-full h-full relative"
@@ -64,7 +64,9 @@ export const RitualCard: React.FC<RitualCardProps> = ({ ritual }) => {
               alt={ritual.title}
               fallbackVariant={ritual.artVariant}
               aspectClassName="w-full h-full"
-              className={`w-full h-full object-cover transition-opacity duration-500 ${
+              fit="contain"
+              imgClassName="p-2"
+              className={`w-full h-full bg-white transition-opacity duration-500 ${
                 secondaryImage ? "group-hover:opacity-0" : ""
               }`}
             />
@@ -78,7 +80,9 @@ export const RitualCard: React.FC<RitualCardProps> = ({ ritual }) => {
                 alt={`${ritual.title} detail`}
                 fallbackVariant={ritual.artVariant}
                 aspectClassName="w-full h-full"
-                className="w-full h-full object-cover"
+                fit="contain"
+                imgClassName="p-2"
+                className="w-full h-full bg-white"
               />
             </div>
           )}
