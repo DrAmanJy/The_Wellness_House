@@ -34,12 +34,20 @@ interface CartSnapshot {
   version: number;
   items: CartItem[];
 }
+export interface RxUploadRecord {
+  fileName: string;
+  fileSize: number;
+  uploadedAt: string;
+}
 interface Store {
   rituals: RitualFormulation[];
   siteConfig: any;
   savedRitualSlugs: string[];
   isSearchOpen: boolean;
   isCartOpen: boolean;
+  isRxUploadModalOpen: boolean;
+  selectedProductSlug: string | null;
+  rxUploads: Record<string, RxUploadRecord>;
   toasts: ToastMessage[];
   consultationBookings: ConsultationBooking[];
   cartItems: CartItem[];
@@ -48,6 +56,10 @@ interface Store {
   isHydrated: boolean;
   setIsSearchOpen: (v: boolean) => void;
   setIsCartOpen: (v: boolean) => void;
+  setIsRxUploadModalOpen: (v: boolean) => void;
+  setSelectedProductSlug: (slug: string | null) => void;
+  attachRxFile: (slug: string, file: { fileName: string; fileSize: number }) => void;
+  removeRxFile: (slug: string) => void;
   toggleSaveRitual: (slug: string) => void;
   isRitualSaved: (slug: string) => boolean;
   addConsultationBooking: (b: ConsultationBooking) => void;
@@ -78,6 +90,9 @@ export function StoreProvider({
   const [savedRitualSlugs, setSaved] = useState<string[]>([]),
     [isSearchOpen, setIsSearchOpen] = useState(false),
     [isCartOpen, setIsCartOpen] = useState(false),
+    [isRxUploadModalOpen, setIsRxUploadModalOpen] = useState(false),
+    [selectedProductSlug, setSelectedProductSlug] = useState<string | null>(null),
+    [rxUploads, setRxUploads] = useState<Record<string, RxUploadRecord>>({}),
     [toasts, setToasts] = useState<ToastMessage[]>([]),
     [consultationBookings, setBookings] = useState<ConsultationBooking[]>([]),
     [state, setState] = useState<CartSnapshot>({
@@ -201,7 +216,7 @@ export function StoreProvider({
     });
     if (success) {
       setIsCartOpen(true);
-      showToast("Added to Botanical Bag", ritual.title);
+      showToast("Added to Cart", ritual.title);
     }
     return success;
   }
@@ -253,6 +268,45 @@ export function StoreProvider({
       report(e);
     }
   }
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("twh_rx_uploads");
+      if (saved) setRxUploads(JSON.parse(saved));
+    } catch {}
+  }, []);
+
+  const attachRxFile = useCallback(
+    (slug: string, file: { fileName: string; fileSize: number }) => {
+      setRxUploads((prev) => {
+        const next = {
+          ...prev,
+          [slug]: {
+            fileName: file.fileName,
+            fileSize: file.fileSize,
+            uploadedAt: new Date().toISOString(),
+          },
+        };
+        try {
+          window.localStorage.setItem("twh_rx_uploads", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      showToast("Prescription attached", file.fileName, "success");
+    },
+    [showToast],
+  );
+
+  const removeRxFile = useCallback((slug: string) => {
+    setRxUploads((prev) => {
+      const next = { ...prev };
+      delete next[slug];
+      try {
+        window.localStorage.setItem("twh_rx_uploads", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
   return (
     <Context.Provider
       value={{
@@ -261,6 +315,9 @@ export function StoreProvider({
         savedRitualSlugs,
         isSearchOpen,
         isCartOpen,
+        isRxUploadModalOpen,
+        selectedProductSlug,
+        rxUploads,
         toasts,
         consultationBookings,
         cartItems: state.items,
@@ -269,6 +326,10 @@ export function StoreProvider({
         isHydrated,
         setIsSearchOpen,
         setIsCartOpen,
+        setIsRxUploadModalOpen,
+        setSelectedProductSlug,
+        attachRxFile,
+        removeRxFile,
         toggleSaveRitual,
         isRitualSaved: (slug) => savedRitualSlugs.includes(slug),
         addConsultationBooking: (b) => {
