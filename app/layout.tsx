@@ -24,17 +24,11 @@ const sans = localFont({
   display: "swap",
 });
 
-const serif = localFont({
-  src: "../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2",
-  weight: "300 700",
-  variable: "--font-serif",
-  display: "swap",
-});
-
 export async function generateMetadata(): Promise<Metadata> {
   const config = (await published("site-config", "global"))?.content;
-  const title = config?.title || "The Wellness House",
-    description = config?.description || "Wellness, made a daily ritual.";
+  const title = "The Wellness House | Daily Nutrition & Trusted Pharmacy",
+    description =
+      "From daily multivitamin gummies and family protein powders to doctor-prescribed medicines—delivered safely to your door.";
   const images = config?.defaultShareImage
     ? [config.defaultShareImage]
     : undefined;
@@ -60,20 +54,18 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${serif.variable}`}
+      className={sans.variable}
       suppressHydrationWarning
     >
       <body
         style={
-          config
-            ? ({
-                "--house-primary": config.theme.primary,
-                "--house-background": config.theme.background,
-                backgroundColor: config.theme.background,
-              } as React.CSSProperties)
-            : undefined
+          ({
+            "--house-primary": "#1F3A2E",
+            "--house-background": "#F7F5EE",
+            backgroundColor: "#F7F5EE",
+          } as React.CSSProperties)
         }
-        className="min-h-screen flex flex-col bg-[#F5F1E8] text-[#252A25] antialiased"
+        className="min-h-screen flex flex-col bg-[#F7F5EE] text-[#1E2421] antialiased"
         suppressHydrationWarning
       >
         {config && (
@@ -111,7 +103,7 @@ export default async function RootLayout({
         </noscript>
         {config && (
           <style>
-            {`[class~="bg-[#30473B]"]{background-color:var(--house-primary)}[class~="text-[#30473B]"]{color:var(--house-primary)}[class~="bg-[#F5F1E8]"]{background-color:var(--house-background)}` +
+            {`[class~="bg-[#30473B]"]{background-color:#1F3A2E}[class~="text-[#30473B]"]{color:#1F3A2E}[class~="bg-[#F5F1E8]"]{background-color:#F7F5EE}` +
               (config.theme.font === "sans"
                 ? ".font-serif{font-family:var(--font-sans)}"
                 : "") +
