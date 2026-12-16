@@ -3,57 +3,103 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { PRODUCTS, type ProductItem } from "@/lib/products";
 import { useStore } from "@/context/store-context";
 import {
   getStorefrontProductBySlug,
   toRitualFormulation,
 } from "@/lib/storefront-catalog";
 
-interface SignatureProduct {
-  slug: string;
+const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
+
+const MARQUEE_PHRASES = [
+  "100% Plant-Based Fruit Pectin",
+  "FSSAI & GMP Certified",
+  "Zero Synthetic Dyes",
+  "Clinically Sensible Dosages",
+  "Batch Lab-Tested for Purity",
+  "Made for Growing Families",
+];
+
+type RoutineTabKey = "morning" | "afternoon" | "evening";
+
+interface RoutineTabSpec {
+  key: RoutineTabKey;
+  step: string;
+  label: string;
   title: string;
-  meta: string;
-  benefit: string;
-  price: number;
-  mrp?: number;
-  imageUrl: string;
+  headline: string;
+  description: string;
+  slugs: string[];
 }
 
-const SIGNATURE_FORMULATIONS: SignatureProduct[] = [
+const ROUTINE_TABS: RoutineTabSpec[] = [
   {
-    slug: "kids-multivitamin-gummies",
-    title: "Kids Multivitamin Gummies",
-    meta: "Strawberry • 30 Gummies",
-    benefit: "Daily immunity and healthy growth.",
-    price: 699,
-    mrp: 899,
-    imageUrl: "/images/products/kids-multivitamin-gummies/front.webp",
+    key: "morning",
+    step: "01 / Morning",
+    label: "Immunity & Family Foundation",
+    title: "Immunity & Family Foundation",
+    headline: "Start the morning with steady micronutrients and clean protein.",
+    description:
+      "Fat-soluble vitamins like D3 and A absorb best alongside breakfast. Pairing a morning multivitamin chew with clean family protein builds a steady nutritional baseline before school or work begins.",
+    slugs: [
+      "kids-multivitamin-gummies",
+      "kids-protein-powder",
+      "moms-dha-protein-powder",
+    ],
   },
   {
-    slug: "woman-multivitamin-gummies",
-    title: "Women's Multivitamin Gummies",
-    meta: "Orange • 30 Gummies",
-    benefit: "Everyday energy, skin, hair, and bone health.",
-    price: 799,
-    mrp: 949,
-    imageUrl: "/images/products/woman-multivitamin-gummies/front.webp",
+    key: "afternoon",
+    step: "02 / Afternoon",
+    label: "Screen Protection & Sustained Focus",
+    title: "Screen Protection & Sustained Focus",
+    headline: "Protect tired eyes and sustain afternoon mental clarity.",
+    description:
+      "Hours of laptop and classroom screen exposure strain macular pigments while midday schedules deplete B-vitamins. Targeted carotenoids and daily multivitamins keep energy steady without caffeine crashes.",
+    slugs: [
+      "eye-care-gummies",
+      "woman-multivitamin-gummies",
+      "man-multivitamin-gummies",
+    ],
   },
   {
-    slug: "shilajit-gummies",
-    title: "Shilajit Gummies",
-    meta: "Imli Flavour • 30 Gummies",
-    benefit: "Pure Himalayan shilajit for natural stamina.",
-    price: 899,
-    mrp: 1099,
-    imageUrl: "/images/products/shilajit-gummies/front.webp",
+    key: "evening",
+    step: "03 / Evening & Next-Day",
+    label: "Stamina & Liver Recovery",
+    title: "Stamina & Liver Recovery",
+    headline: "Restore physical vitality and support overnight liver recovery.",
+    description:
+      "Evening metabolism relies on hepatic detox pathways and mitochondrial recovery. Purified Himalayan shilajit paired with milk thistle, DHM, and NAC helps you wake up refreshed and clear-headed.",
+    slugs: [
+      "shilajit-gummies",
+      "liver-detox-tablet",
+      "after-alcohol-tablet",
+    ],
+  },
+];
+
+const EDITORIAL_NOTES = [
+  {
+    category: "Formulation",
+    title: "Why Fruit Pectin Beats Gelatin in Daily Gummies",
+    excerpt:
+      "How plant-based pectin holds heat better, digests gently, and keeps supplements 100% vegetarian.",
+    href: "/wellness/kids-multivitamin-gummies",
   },
   {
-    slug: "moms-dha-protein-powder",
-    title: "Mom's DHA Protein Powder",
-    meta: "Vanilla • 400g",
-    benefit: "Prenatal and postnatal nutrition with DHA.",
-    price: 1299,
-    imageUrl: "/8.3.jpeg",
+    category: "Family Health",
+    title: "Closing the Micronutrient Gap in School-Age Kids",
+    excerpt:
+      "A practical look at Vitamins D3, C, and Zinc for growing immunity and focus.",
+    href: "/wellness/kids-protein-powder",
+  },
+  {
+    category: "Maternal Nutrition",
+    title: "Understanding DHA During Pregnancy & Postpartum",
+    excerpt:
+      "Why pairing clean protein with plant-sourced DHA supports both mother and baby.",
+    href: "/wellness/moms-dha-protein-powder",
   },
 ];
 
@@ -62,11 +108,25 @@ function formatInr(amount: number): string {
 }
 
 export default function HomePage() {
-  const { addToCart, setIsRxUploadModalOpen, rxUploads } = useStore();
+  const prefersReduced = useReducedMotion();
+  const { addToCart } = useStore();
+  const [activeRoutine, setActiveRoutine] = useState<RoutineTabKey>("morning");
   const [addingSlug, setAddingSlug] = useState<string | null>(null);
   const [addedSlug, setAddedSlug] = useState<string | null>(null);
 
-  const attachedRx = rxUploads["general"];
+  const wellnessProducts = PRODUCTS.filter((p) => p.category === "wellness");
+  const gummyProducts = wellnessProducts.filter(
+    (p) => p.subCategory === "gummies",
+  );
+  const proteinAndRecoveryProducts = wellnessProducts.filter(
+    (p) => p.subCategory !== "gummies",
+  );
+
+  const currentRoutine =
+    ROUTINE_TABS.find((t) => t.key === activeRoutine) || ROUTINE_TABS[0];
+  const routineProducts = currentRoutine.slugs
+    .map((slug) => wellnessProducts.find((p) => p.slug === slug))
+    .filter((p): p is ProductItem => Boolean(p));
 
   const handleAddToCart = async (slug: string) => {
     if (addingSlug === slug) return;
@@ -82,191 +142,238 @@ export default function HomePage() {
     setAddingSlug(null);
   };
 
+  const renderProductCard = (
+    product: ProductItem,
+    extraClassName = "",
+    compact = false,
+  ) => {
+    const isAdding = addingSlug === product.slug;
+    const isAdded = addedSlug === product.slug;
+
+    return (
+      <article key={product.id} className={`group flex flex-col ${extraClassName}`}>
+        <Link
+          href={`/wellness/${product.slug}`}
+          className={`group/image relative bg-[#EFECE4] rounded-lg overflow-hidden p-6 flex items-center justify-center ${
+            compact ? "aspect-[4/3]" : "aspect-square"
+          }`}
+        >
+          <Image
+            src={product.imageUrl}
+            alt={product.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className={`object-contain p-5 transition-all duration-500 ease-out group-hover/image:scale-105 ${
+              product.hoverImageUrl ? "group-hover/image:opacity-0" : ""
+            }`}
+          />
+          {product.hoverImageUrl && (
+            <Image
+              src={product.hoverImageUrl}
+              alt={`${product.title} alternate view`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-contain p-5 opacity-0 scale-100 transition-all duration-500 ease-out group-hover/image:opacity-100 group-hover/image:scale-105"
+            />
+          )}
+        </Link>
+
+        <div className="pt-4 flex-1 flex flex-col justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs text-[#5C6460]">{product.metaLine}</p>
+            <Link href={`/wellness/${product.slug}`} className="block">
+              <h3 className="font-sans text-base font-medium text-[#1C221F] group-hover:text-[#1F3A2E] transition-colors">
+                {product.title}
+              </h3>
+            </Link>
+            <p className="text-sm text-[#5C6460] leading-snug">
+              {product.benefit}
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-baseline gap-2">
+              <span className="text-base font-medium text-[#1C221F] tabular-nums">
+                {formatInr(product.price)}
+              </span>
+              {product.mrp && (
+                <span className="text-sm text-[#5C6460] line-through tabular-nums">
+                  {formatInr(product.mrp)}
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleAddToCart(product.slug)}
+              disabled={isAdding}
+              className={`rounded-md w-full py-2.5 text-xs font-medium tracking-wide uppercase transition-colors duration-300 cursor-pointer disabled:opacity-60 ${
+                isAdded
+                  ? "bg-[#1F3A2E] text-[#F7F5EE] border border-[#1F3A2E]"
+                  : "border border-[#1F3A2E] text-[#1F3A2E] hover:bg-[#1F3A2E] hover:text-[#F7F5EE]"
+              }`}
+            >
+              {isAdding
+                ? "Adding..."
+                : isAdded
+                  ? "Added to Cart"
+                  : "Add to Cart"}
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   return (
     <div className="bg-[#F7F5EE] text-[#1C221F]">
       {/* ═══════════════════════════════════════════════════════════
-          2. ASYMMETRIC EDITORIAL HERO
+          2. ASYMMETRIC EDITORIAL HERO (STAGGERED ENTRANCE)
          ═══════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-24 grid lg:grid-cols-12 gap-12 items-center">
+      <section className="max-w-7xl mx-auto px-6 pt-14 pb-20 lg:pt-20 lg:pb-28 grid lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-5">
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-[54px] leading-[1.06] tracking-tight text-[#1C221F] font-normal">
+          <motion.h1
+            initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: LUXURY_EASE, delay: 0.05 }}
+            className="font-serif text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] tracking-tight text-[#1C221F] font-normal"
+          >
             Everyday health,{" "}
             <span className="italic font-normal text-[#1F3A2E]">
               made simple
             </span>{" "}
             for your family.
-          </h1>
-          <p className="text-base text-[#5C6460] leading-relaxed mt-6 max-w-md">
-            Thoughtfully formulated daily gummies and family nutrition, alongside
-            licensed prescription medicines—delivered with care.
-          </p>
-          <div className="flex flex-wrap items-center gap-4 mt-8">
+          </motion.h1>
+
+          <motion.p
+            initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: LUXURY_EASE, delay: 0.16 }}
+            className="text-base text-[#5C6460] leading-relaxed mt-6 max-w-md"
+          >
+            Thoughtfully formulated multivitamin gummies, family protein
+            powders, and targeted recovery essentials—crafted for clean daily
+            habits.
+          </motion.p>
+
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: LUXURY_EASE, delay: 0.28 }}
+            className="flex flex-wrap items-center gap-4 mt-8"
+          >
             <Link
               href="/shop"
-              className="rounded-md bg-[#1F3A2E] text-[#F7F5EE] px-7 py-3.5 text-sm font-medium hover:bg-[#152920] transition"
+              className="rounded-md bg-[#1F3A2E] text-[#F7F5EE] px-7 py-3.5 text-sm font-medium hover:bg-[#152920] transition-colors"
             >
-              Explore Wellness
+              Shop Daily Wellness
             </Link>
             <button
               type="button"
               onClick={() =>
                 document
-                  .getElementById("prescription-concierge")
+                  .getElementById("routine")
                   ?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="rounded-md border border-[#1C221F] text-[#1C221F] px-7 py-3.5 text-sm font-medium hover:bg-[#EFECE4] transition cursor-pointer"
+              className="rounded-md border border-[#1C221F] text-[#1C221F] px-7 py-3.5 text-sm font-medium hover:bg-[#EFECE4] transition-colors cursor-pointer"
             >
-              Order Medicines (Rx)
+              Explore Daily Routine
             </button>
-          </div>
+          </motion.div>
         </div>
 
         <div className="lg:col-span-7">
-          <div className="relative rounded-lg overflow-hidden bg-[#EFECE4] aspect-[16/11]">
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, ease: LUXURY_EASE, delay: 0.1 }}
+            className="relative rounded-lg overflow-hidden bg-[#EFECE4] aspect-[16/11]"
+          >
             <Image
               src="/images/banners/hero-family-showcase.jpg"
-              alt="Kids Multivitamin Gummies, Women's Multivitamin Gummies, Shilajit Gummies, and Mom's DHA Protein Powder on warm travertine stone"
+              alt="Kids Multivitamin Gummies, Women's Multivitamin Gummies, Shilajit Gummies, and Mom's DHA Protein Powder on warm stone"
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 58vw"
               className="object-cover"
             />
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ═══════════════════════════════════════════════════════════
-          3. ARCHITECTURAL "TWO PILLARS OF CARE" SPLIT SECTION
+          3. SEAMLESS EDITORIAL MARQUEE TICKER
          ═══════════════════════════════════════════════════════════ */}
-      <section className="border-y border-[#DCD8CC] bg-[#F3F0E6]">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#DCD8CC]">
-          <div className="p-8 lg:p-14">
-            <h2 className="font-serif text-2xl lg:text-3xl text-[#1C221F] font-normal">
-              Daily Nutrition &amp; Supplements
-            </h2>
-            <p className="text-sm text-[#5C6460] mt-3 max-w-md leading-relaxed">
-              Plant-based multivitamin gummies, family protein powders, and
-              targeted liver recovery formulas—ready to order without a
-              prescription.
-            </p>
-            <Link
-              href="/daily-wellness"
-              className="inline-block mt-6 text-sm font-medium text-[#1F3A2E] border-b border-[#1F3A2E] pb-0.5 hover:opacity-80 transition"
-            >
-              Browse Daily Wellness →
-            </Link>
-          </div>
-
-          <div className="p-8 lg:p-14">
-            <h2 className="font-serif text-2xl lg:text-3xl text-[#1C221F] font-normal">
-              Licensed Pharmacy &amp; Prescriptions
-            </h2>
-            <p className="text-sm text-[#5C6460] mt-3 max-w-md leading-relaxed">
-              Genuine doctor-prescribed medicines for acidity, pain relief, and
-              infections—verified by our licensed pharmacist prior to dispatch.
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsRxUploadModalOpen(true)}
-              className="inline-block mt-6 text-sm font-medium text-[#1F3A2E] border-b border-[#1F3A2E] pb-0.5 hover:opacity-80 transition cursor-pointer"
-            >
-              Upload Prescription →
-            </button>
-          </div>
+      <div className="marquee-wrapper border-y border-[#DCD8CC] bg-[#F3F0E6] py-4 overflow-hidden select-none">
+        <div className="animate-marquee items-center text-sm text-[#1C221F]">
+          {[0, 1].map((dupIdx) => (
+            <div key={dupIdx} className="flex items-center shrink-0">
+              {MARQUEE_PHRASES.map((phrase) => (
+                <span
+                  key={`${dupIdx}-${phrase}`}
+                  className="inline-flex items-center whitespace-nowrap"
+                >
+                  <span className="font-serif italic text-base px-6 text-[#1F3A2E]">
+                    {phrase}
+                  </span>
+                  <span className="text-[#5C6460]/60">—</span>
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
-      </section>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════
-          4. CURATED "SIGNATURE FORMULATIONS" (ONLY 4 PRODUCTS)
+          4. SECTION 1: "DAILY VITAMIN & VITALITY GUMMIES" (ALL 5)
          ═══════════════════════════════════════════════════════════ */}
-      <section className="max-w-7xl mx-auto px-6 py-20 lg:py-24">
+      <motion.section
+        id="daily-gummies"
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="max-w-7xl mx-auto px-6 py-20 lg:py-24 scroll-mt-24"
+      >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <h2 className="font-serif text-3xl lg:text-4xl text-[#1C221F] font-normal">
-              Signature Formulations
+              Daily Gummies
             </h2>
             <p className="text-sm text-[#5C6460] mt-2">
-              Four everyday essentials trusted by families.
+              Plant-based pectin gummies crafted without gelatin or artificial
+              colours.
             </p>
           </div>
-
           <Link
             href="/shop"
             className="text-sm font-medium text-[#1F3A2E] border-b border-[#1F3A2E] pb-0.5 hover:opacity-80 transition self-start sm:self-auto"
           >
-            View all 15 products →
+            View full catalog →
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-12">
-          {SIGNATURE_FORMULATIONS.map((item) => {
-            const isAdding = addingSlug === item.slug;
-            const isAdded = addedSlug === item.slug;
-
-            return (
-              <article key={item.slug} className="group flex flex-col">
-                <Link
-                  href={`/wellness/${item.slug}`}
-                  className="relative bg-[#EFECE4] rounded-lg aspect-[4/5] p-6 overflow-hidden flex items-center justify-center"
-                >
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-contain p-5 transition-transform duration-300 group-hover:scale-105"
-                  />
-                </Link>
-
-                <div className="pt-4 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs text-[#5C6460]">{item.meta}</p>
-                    <Link href={`/wellness/${item.slug}`} className="block">
-                      <h3 className="font-sans text-base font-medium text-[#1C221F] group-hover:text-[#1F3A2E] transition">
-                        {item.title}
-                      </h3>
-                    </Link>
-                    <p className="text-sm text-[#5C6460] leading-snug">
-                      {item.benefit}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-base font-medium text-[#1C221F] tabular-nums">
-                        {formatInr(item.price)}
-                      </span>
-                      {item.mrp && (
-                        <span className="text-sm text-[#5C6460] line-through tabular-nums">
-                          {formatInr(item.mrp)}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleAddToCart(item.slug)}
-                      disabled={isAdding}
-                      className="rounded-md w-full py-2.5 text-xs font-medium tracking-wide uppercase border border-[#1F3A2E] text-[#1F3A2E] hover:bg-[#1F3A2E] hover:text-[#F7F5EE] transition cursor-pointer disabled:opacity-60"
-                    >
-                      {isAdding
-                        ? "Adding..."
-                        : isAdded
-                          ? "Added to Cart"
-                          : "Add to Cart"}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        {/* 5-Card Responsive Layout: 3 on top row, 2 balanced editorial cards on bottom row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-x-8 gap-y-12">
+          {gummyProducts.map((prod, idx) =>
+            renderProductCard(
+              prod,
+              idx < 3 ? "lg:col-span-2" : "lg:col-span-3",
+            ),
+          )}
         </div>
-      </section>
+      </motion.section>
 
       {/* ═══════════════════════════════════════════════════════════
-          5. FULL-BLEED EDITORIAL FEATURE BANNER (KIDS GUMMIES)
+          5. FULL-BLEED EDITORIAL SPOTLIGHT BANNER #1 (KIDS GUMMIES)
          ═══════════════════════════════════════════════════════════ */}
-      <section className="w-full grid lg:grid-cols-2 bg-[#1F3A2E] text-[#F7F5EE]">
+      <motion.section
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="w-full grid lg:grid-cols-2 bg-[#1F3A2E] text-[#F7F5EE]"
+      >
         <div className="px-8 py-16 lg:px-20 lg:py-24 flex flex-col justify-center">
           <h2 className="font-serif text-3xl lg:text-5xl leading-tight font-normal">
             A gummy they&apos;ll{" "}
@@ -292,35 +399,213 @@ export default function HomePage() {
 
           <Link
             href="/wellness/kids-multivitamin-gummies"
-            className="mt-8 w-fit rounded-md bg-[#F7F5EE] text-[#1F3A2E] px-7 py-3.5 text-sm font-medium hover:bg-white transition"
+            className="mt-8 w-fit rounded-md bg-[#F7F5EE] text-[#1F3A2E] px-7 py-3.5 text-sm font-medium hover:bg-white transition-colors"
           >
             Shop Kids Gummies — ₹699
           </Link>
         </div>
 
-        <div className="relative min-h-[420px] lg:min-h-[560px] bg-[#EFECE4]">
+        <motion.div
+          initial={prefersReduced ? false : { scale: 1.04 }}
+          whileInView={{ scale: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.9, ease: LUXURY_EASE }}
+          className="relative min-h-[440px] lg:min-h-[580px] overflow-hidden bg-[#EFECE4]"
+        >
           <Image
             src="/images/banners/kids-gummies-spotlight.jpg"
-            alt="Kids Multivitamin Gummies jar surrounded by fresh strawberries"
+            alt="Kids Multivitamin Gummies jar surrounded by fresh strawberries and pectin chews"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"
           />
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* ═══════════════════════════════════════════════════════════
-          6. ASYMMETRIC BRAND PHILOSOPHY & FORMULATION STANDARDS
+          6. INTERACTIVE "MORNING TO NIGHT" DAILY WELLNESS ROUTINE
          ═══════════════════════════════════════════════════════════ */}
-      <section
+      <motion.section
+        id="routine"
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="w-full bg-[#EFECE4] border-y border-[#DCD8CC] py-20 lg:py-28 scroll-mt-24"
+      >
+        <div className="max-w-7xl mx-auto px-6">
+          <h2 className="font-serif text-3xl lg:text-4xl text-[#1C221F] font-normal">
+            Built around{" "}
+            <span className="italic font-normal text-[#1F3A2E]">
+              real daily rhythms.
+            </span>
+          </h2>
+
+          {/* 3 Interactive Time-of-Day Tabs */}
+          <div
+            role="tablist"
+            aria-label="Daily wellness routine phases"
+            className="grid md:grid-cols-3 border-b border-[#DCD8CC] mt-10"
+          >
+            {ROUTINE_TABS.map((tab) => {
+              const isActive = activeRoutine === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  role="tab"
+                  aria-selected={isActive}
+                  type="button"
+                  onClick={() => setActiveRoutine(tab.key)}
+                  className="relative text-left py-5 pr-6 cursor-pointer group focus:outline-hidden"
+                >
+                  <div className="text-xs tracking-wider uppercase text-[#5C6460]">
+                    {tab.step}
+                  </div>
+                  <div
+                    className={`font-serif text-xl mt-1 transition-colors ${
+                      isActive
+                        ? "text-[#1F3A2E]"
+                        : "text-[#1C221F]/75 group-hover:text-[#1C221F]"
+                    }`}
+                  >
+                    {tab.label}
+                  </div>
+                  {isActive && (
+                    <motion.div
+                      layoutId="routineTabIndicator"
+                      transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                      className="absolute bottom-0 left-0 right-6 h-[2px] bg-[#1F3A2E]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Animated Content Panel */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentRoutine.key}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.4, ease: LUXURY_EASE }}
+              className="pt-10 grid lg:grid-cols-12 gap-10 items-start"
+            >
+              <div className="lg:col-span-4 space-y-4">
+                <h3 className="font-serif text-2xl lg:text-3xl text-[#1C221F] leading-snug font-normal">
+                  {currentRoutine.headline}
+                </h3>
+                <p className="text-sm text-[#5C6460] leading-relaxed">
+                  {currentRoutine.description}
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+                {routineProducts.map((prod) =>
+                  renderProductCard(prod, "", true),
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          7. SECTION 2: "PROTEIN & TARGETED RECOVERY" (ALL 4 REMAINING)
+         ═══════════════════════════════════════════════════════════ */}
+      <motion.section
+        id="protein-recovery"
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="max-w-7xl mx-auto px-6 py-20 lg:py-24 scroll-mt-24"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <h2 className="font-serif text-3xl lg:text-4xl text-[#1C221F] font-normal">
+              Protein &amp; Targeted Recovery
+            </h2>
+            <p className="text-sm text-[#5C6460] mt-2">
+              Clean daily nourishment for growing kids, expecting mothers, and
+              liver health.
+            </p>
+          </div>
+          <Link
+            href="/daily-wellness"
+            className="text-sm font-medium text-[#1F3A2E] border-b border-[#1F3A2E] pb-0.5 hover:opacity-80 transition self-start sm:self-auto"
+          >
+            Browse all daily wellness →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-12">
+          {proteinAndRecoveryProducts.map((prod) => renderProductCard(prod))}
+        </div>
+      </motion.section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          8. FULL-BLEED EDITORIAL SPOTLIGHT BANNER #2 (SHILAJIT)
+         ═══════════════════════════════════════════════════════════ */}
+      <motion.section
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="w-full grid lg:grid-cols-2 bg-[#9E5A3C] text-[#F7F5EE]"
+      >
+        <div className="px-8 py-16 lg:px-20 lg:py-24 flex flex-col justify-center">
+          <h2 className="font-serif text-3xl lg:text-5xl leading-tight font-normal">
+            Pure Himalayan Shilajit,{" "}
+            <span className="italic font-normal">without</span> the bitter
+            resin.
+          </h2>
+          <p className="text-base text-[#F5E1D8] mt-4 max-w-md leading-relaxed">
+            Formulated for natural daily stamina, strength, and post-work
+            recovery in a tangy imli (tamarind) chew.
+          </p>
+          <Link
+            href="/wellness/shilajit-gummies"
+            className="mt-8 w-fit rounded-md bg-[#F7F5EE] text-[#1C221F] px-7 py-3.5 text-sm font-medium hover:bg-white transition-colors"
+          >
+            Shop Shilajit Gummies — ₹899
+          </Link>
+        </div>
+
+        <motion.div
+          initial={prefersReduced ? false : { scale: 1.04 }}
+          whileInView={{ scale: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.9, ease: LUXURY_EASE }}
+          className="relative min-h-[440px] lg:min-h-[560px] overflow-hidden bg-[#E6DFD3]"
+        >
+          <Image
+            src="/images/banners/shilajit-vitality-spotlight.jpg"
+            alt="Shilajit Gummies jar on warm stone alongside natural tamarind pods"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
+          />
+        </motion.div>
+      </motion.section>
+
+      {/* ═══════════════════════════════════════════════════════════
+          9. FORMULATED WITH CLINICAL RESTRAINT & TRANSPARENCY
+         ═══════════════════════════════════════════════════════════ */}
+      <motion.section
         id="our-standards"
-        className="max-w-7xl mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center scroll-mt-20"
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="max-w-7xl mx-auto px-6 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center scroll-mt-24"
       >
         <div className="lg:col-span-6">
           <div className="relative rounded-lg overflow-hidden aspect-[4/3] bg-[#EFECE4]">
             <Image
-              src="/images/hero-showcase.jpg"
-              alt="Clean glass jars, botanical ingredients, and supplement canisters on warm stone"
+              src="/images/banners/hero-family-showcase.jpg"
+              alt="Supplement jars and protein canisters arranged on warm stone"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
@@ -330,138 +615,87 @@ export default function HomePage() {
 
         <div className="lg:col-span-6">
           <h2 className="font-serif text-3xl lg:text-4xl text-[#1C221F] leading-tight font-normal">
-            Formulated with clinical restraint and{" "}
+            Formulated with restraint and{" "}
             <span className="italic font-normal text-[#1F3A2E]">
               complete transparency.
             </span>
           </h2>
           <p className="text-sm text-[#5C6460] mt-4 leading-relaxed">
-            Every supplement and medicine we offer is selected for bioavailable
-            ingredients, honest dosages, and strict regulatory compliance.
+            Every gummy, protein blend, and tablet is crafted with bioavailable
+            ingredients, honest dosages, and clean-label standards.
           </p>
 
-          <div className="mt-8 border-b border-[#DCD8CC]">
-            <div className="border-t border-[#DCD8CC] py-4">
+          <div className="mt-6 divide-y divide-[#DCD8CC] border-y border-[#DCD8CC]">
+            <div className="py-4">
               <div className="text-sm font-medium text-[#1C221F]">
                 100% Vegetarian
               </div>
               <p className="text-sm text-[#5C6460] mt-0.5">
-                Plant-based pectin and clean-label formulations.
+                Plant-based fruit pectin and clean-label formulations.
               </p>
             </div>
-            <div className="border-t border-[#DCD8CC] py-4">
+            <div className="py-4">
               <div className="text-sm font-medium text-[#1C221F]">
                 FSSAI &amp; GMP Certified
               </div>
               <p className="text-sm text-[#5C6460] mt-0.5">
-                Produced in certified facilities under strict quality controls.
+                Produced in certified facilities under strict quality norms.
               </p>
             </div>
-            <div className="border-t border-[#DCD8CC] py-4">
+            <div className="py-4">
               <div className="text-sm font-medium text-[#1C221F]">
-                Pharmacist Verified
+                Zero Artificial Dyes
               </div>
               <p className="text-sm text-[#5C6460] mt-0.5">
-                Every prescription order reviewed before dispatch.
+                Coloured and flavoured using real fruit and botanical extracts.
               </p>
             </div>
-            <div className="border-t border-[#DCD8CC] py-4">
+            <div className="py-4">
               <div className="text-sm font-medium text-[#1C221F]">
                 Batch Lab-Tested
               </div>
               <p className="text-sm text-[#5C6460] mt-0.5">
-                Verified for purity, potency, and safety.
+                Verified for purity, potency, and heavy-metal safety.
               </p>
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* ═══════════════════════════════════════════════════════════
-          7. ELEVATED "PRESCRIPTION CONCIERGE" SECTION
+          10. EDITORIAL JOURNAL ("NOTES ON DAILY NUTRITION")
          ═══════════════════════════════════════════════════════════ */}
-      <section
-        id="prescription-concierge"
-        className="bg-[#EFECE4] border-y border-[#DCD8CC] py-20 scroll-mt-20"
+      <motion.section
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: LUXURY_EASE }}
+        className="max-w-7xl mx-auto px-6 pb-24 border-t border-[#DCD8CC] pt-16"
       >
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid lg:grid-cols-12 gap-8 items-end pb-12 border-b border-[#DCD8CC]">
-            <div className="lg:col-span-7">
-              <h2 className="font-serif text-3xl lg:text-4xl text-[#1C221F] font-normal">
-                Ordering with a doctor&apos;s prescription?
-              </h2>
-              <p className="text-base text-[#5C6460] mt-3 max-w-xl leading-relaxed">
-                From acidity and pain relief to prescribed antibiotics, share
-                your prescription securely and our licensed pharmacy team will
-                prepare your order.
-              </p>
-              {attachedRx && (
-                <p className="text-sm text-[#1F3A2E] font-medium mt-3">
-                  Attached prescription: {attachedRx.fileName} (
-                  {(attachedRx.fileSize / 1024).toFixed(1)} KB)
-                </p>
-              )}
-            </div>
+        <h2 className="font-serif text-3xl text-[#1C221F] font-normal mb-10">
+          Notes on Daily Nutrition
+        </h2>
 
-            <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-4">
-              <button
-                type="button"
-                onClick={() => setIsRxUploadModalOpen(true)}
-                className="rounded-md bg-[#1F3A2E] hover:bg-[#152920] text-[#F7F5EE] px-6 py-3.5 text-sm font-medium transition cursor-pointer"
-              >
-                Upload Prescription (JPG, PNG, PDF)
-              </button>
-              <Link
-                href="/shop#prescription-medicines"
-                className="rounded-md border border-[#1C221F] text-[#1C221F] hover:bg-[#F7F5EE] px-6 py-3.5 text-sm font-medium transition"
-              >
-                View Pharmacy Catalog
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 pt-10">
-            <div>
-              <div className="text-xs tracking-widest uppercase text-[#5C6460]">
-                Step 01
-              </div>
-              <h3 className="font-sans text-base font-medium text-[#1C221F] mt-2">
-                Upload Your Rx
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {EDITORIAL_NOTES.map((note) => (
+            <Link
+              key={note.title}
+              href={note.href}
+              className="group block border-t border-[#DCD8CC] pt-5 space-y-2.5"
+            >
+              <span className="text-xs uppercase tracking-wider text-[#5C6460]">
+                {note.category}
+              </span>
+              <h3 className="font-serif text-xl text-[#1C221F] group-hover:text-[#1F3A2E] transition-colors leading-snug">
+                {note.title}
               </h3>
-              <p className="text-sm text-[#5C6460] mt-1.5 leading-relaxed">
-                Share a clear photo or PDF of your valid doctor&apos;s
-                prescription.
+              <p className="text-sm text-[#5C6460] leading-relaxed">
+                {note.excerpt}
               </p>
-            </div>
-
-            <div>
-              <div className="text-xs tracking-widest uppercase text-[#5C6460]">
-                Step 02
-              </div>
-              <h3 className="font-sans text-base font-medium text-[#1C221F] mt-2">
-                Pharmacist Verification
-              </h3>
-              <p className="text-sm text-[#5C6460] mt-1.5 leading-relaxed">
-                Our licensed pharmacist verifies dosage, salt composition, and
-                validity.
-              </p>
-            </div>
-
-            <div>
-              <div className="text-xs tracking-widest uppercase text-[#5C6460]">
-                Step 03
-              </div>
-              <h3 className="font-sans text-base font-medium text-[#1C221F] mt-2">
-                Sealed Doorstep Delivery
-              </h3>
-              <p className="text-sm text-[#5C6460] mt-1.5 leading-relaxed">
-                Temperature-safe, tamper-evident packaging delivered to your
-                home.
-              </p>
-            </div>
-          </div>
+            </Link>
+          ))}
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
