@@ -10,7 +10,6 @@ import { Footer } from "@/components/footer";
 import { SearchModal } from "@/components/search-modal";
 import { ToastContainer } from "@/components/toast-container";
 import { CartDrawer } from "@/components/cart-drawer";
-import { RxUploadModal } from "@/components/rx-upload-modal";
 import { RouteProgress } from "@/components/motion";
 import { catalog, published } from "@/server/modules/content/public";
 import { jsonLd } from "@/server/modules/content/seo";
@@ -122,7 +121,6 @@ export default async function RootLayout({
             <Footer />
             <SearchModal />
             <CartDrawer />
-            <RxUploadModal />
             <ToastContainer />
           </StoreProvider>
         </CustomerProvider>

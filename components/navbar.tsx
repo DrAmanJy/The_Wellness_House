@@ -8,12 +8,8 @@ import {
   Search,
   Menu,
   X,
-  ArrowRight,
-  ChevronDown,
   ShoppingBag,
   User,
-  Pill,
-  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useStore } from "@/context/store-context";
@@ -21,46 +17,46 @@ import { useStore } from "@/context/store-context";
 const WELLNESS_DROPDOWN = [
   {
     label: "All Daily Wellness",
-    description: "Explore all 9 everyday supplements & nutrition",
+    description: "Everyday gummies, proteins & recovery",
     href: "/daily-wellness",
   },
   {
     label: "Gummies",
-    description: "Kids, Women's, Men's, Shilajit & Eye Care",
-    href: "/daily-wellness?category=Gummies",
+    description: "Plant-based daily vitamins & vitality",
+    href: "/collections/gummies",
   },
   {
     label: "Protein Powders",
-    description: "Kids Chocolate & Mom's DHA Vanilla",
-    href: "/daily-wellness?category=Protein",
+    description: "Clean family & maternal nutrition",
+    href: "/collections/protein-powders",
   },
   {
     label: "Liver & Recovery",
-    description: "Unflavored daily detox & recovery tablets",
-    href: "/daily-wellness?category=Recovery",
+    description: "Daily detox & next-day recovery tablets",
+    href: "/collections/liver-recovery",
   },
 ];
 
-const RX_DROPDOWN = [
+const MEDICINES_DROPDOWN = [
   {
     label: "All Medicines",
-    description: "Pharmacist-verified prescription medicines",
-    href: "/shop#prescription-medicines",
+    description: "Pharmacist-verified prescription care",
+    href: "/medicines",
   },
   {
     label: "Acidity & Gut",
-    description: "Pantonex DSR & Rabnex DSR",
-    href: "/shop?rx=Acidity+%26+Gut#prescription-medicines",
+    description: "Acid reflux, heartburn & gas relief",
+    href: "/collections/acidity-gut",
   },
   {
     label: "Antibiotics",
-    description: "Cifnex 200mg, Nexclav CV 625mg & Zithnex 500mg",
-    href: "/shop?rx=Antibiotics#prescription-medicines",
+    description: "Targeted bacterial infection treatments",
+    href: "/collections/antibiotics",
   },
   {
     label: "Pain & Swelling",
-    description: "Acenex SP",
-    href: "/shop?rx=Pain+%26+Swelling#prescription-medicines",
+    description: "Joint pain & inflammation relief",
+    href: "/collections/pain-swelling",
   },
 ];
 
@@ -70,9 +66,9 @@ export const Navbar: React.FC = () => {
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<"wellness" | "rx" | null>(
-    null,
-  );
+  const [openDropdown, setOpenDropdown] = useState<
+    "wellness" | "medicines" | null
+  >(null);
   const [isMounted, setIsMounted] = useState(false);
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -116,7 +112,7 @@ export const Navbar: React.FC = () => {
     setOpenDropdown(null);
   }, [pathname]);
 
-  const openMenu = (menu: "wellness" | "rx") => {
+  const openMenu = (menu: "wellness" | "medicines") => {
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
@@ -126,10 +122,29 @@ export const Navbar: React.FC = () => {
 
   const scheduleClose = () => {
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
-    closeTimeoutRef.current = setTimeout(() => setOpenDropdown(null), 160);
+    closeTimeoutRef.current = setTimeout(() => setOpenDropdown(null), 150);
   };
 
   const displayCartCount = isMounted ? cartCount : 0;
+
+  const isWellnessRoute =
+    pathname === "/daily-wellness" ||
+    pathname === "/collections/gummies" ||
+    pathname === "/collections/protein-powders" ||
+    pathname === "/collections/liver-recovery";
+
+  const isMedicinesRoute =
+    pathname === "/medicines" ||
+    pathname === "/collections/acidity-gut" ||
+    pathname === "/collections/antibiotics" ||
+    pathname === "/collections/pain-swelling";
+
+  const linkClass = (active: boolean) =>
+    `py-1.5 border-b-[1.5px] transition-colors whitespace-nowrap ${
+      active
+        ? "border-[#1F3A2E] text-[#1F3A2E] font-medium"
+        : "border-transparent text-[#1C221F]/85 hover:text-[#1F3A2E]"
+    }`;
 
   return (
     <header
@@ -140,246 +155,168 @@ export const Navbar: React.FC = () => {
           : "bg-[#F7F5EE] border-b border-[#DCD8CC]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 sm:gap-6 h-20">
-          {/* Mobile Menu Toggle */}
-          <div className="flex items-center lg:hidden">
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((v) => !v)}
-              className="p-2 text-[#1E2421] hover:text-[#1F3A2E] transition-colors rounded-lg"
-              aria-label={
-                isMobileMenuOpen
-                  ? "Close Navigation Menu"
-                  : "Open Navigation Menu"
-              }
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </button>
-          </div>
-
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center shrink-0 hover:opacity-90 transition-opacity py-1.5"
-            aria-label="The Wellness House - Home"
+      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+        {/* Mobile Menu Toggle */}
+        <div className="flex items-center lg:hidden">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            className="p-2 -ml-2 text-[#1C221F] hover:text-[#1F3A2E] transition-colors rounded-md"
+            aria-label={
+              isMobileMenuOpen
+                ? "Close Navigation Menu"
+                : "Open Navigation Menu"
+            }
+            aria-expanded={isMobileMenuOpen}
           >
-            <Image
-              src={siteConfig?.logo || "/wellness_house_logo.svg"}
-              alt="The Wellness House"
-              width={240}
-              height={72}
-              priority
-              className="w-auto object-contain mix-blend-multiply select-none h-11 sm:h-12 md:h-14"
-            />
+            {isMobileMenuOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <Menu className="w-5 h-5" />
+            )}
+          </button>
+        </div>
+
+        {/* Left: Logo */}
+        <Link
+          href="/"
+          className="flex items-center shrink-0 hover:opacity-90 transition-opacity py-1"
+          aria-label="The Wellness House - Home"
+        >
+          <Image
+            src={siteConfig?.logo || "/wellness_house_logo.svg"}
+            alt="The Wellness House"
+            width={220}
+            height={68}
+            priority
+            className="w-auto object-contain mix-blend-multiply select-none h-10 sm:h-11 md:h-12"
+          />
+        </Link>
+
+        {/* Center Navigation Links */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden lg:flex items-center gap-6 lg:gap-8 text-sm whitespace-nowrap"
+        >
+          <Link href="/shop" className={linkClass(pathname === "/shop")}>
+            Shop
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-7 xl:gap-8 text-sm font-medium text-[#1E2421]/85"
+          {/* Daily Wellness Dropdown */}
+          <div
+            className="relative py-2 flex items-center gap-1"
+            onMouseEnter={() => openMenu("wellness")}
+            onMouseLeave={scheduleClose}
           >
             <Link
-              href="/shop"
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
-                pathname === "/shop"
-                  ? "border-[#1F3A2E] text-[#1F3A2E] font-semibold"
-                  : "border-transparent hover:text-[#1F3A2E]"
-              }`}
+              href="/daily-wellness"
+              onClick={() => setOpenDropdown(null)}
+              className={linkClass(
+                isWellnessRoute || openDropdown === "wellness",
+              )}
             >
-              Shop
+              Daily Wellness
             </Link>
-
-            {/* Daily Wellness Dropdown */}
-            <div
-              className="relative py-2"
-              onMouseEnter={() => openMenu("wellness")}
-              onMouseLeave={scheduleClose}
-            >
-              <Link
-                href="/daily-wellness"
-                onClick={() => setOpenDropdown(null)}
-                className={`flex items-center gap-1.5 py-1 border-b-2 transition-colors whitespace-nowrap ${
-                  openDropdown === "wellness" || pathname === "/daily-wellness"
-                    ? "border-[#1F3A2E] text-[#1F3A2E] font-semibold"
-                    : "border-transparent hover:text-[#1F3A2E]"
-                }`}
-              >
-                <span>Daily Wellness</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    openDropdown === "wellness" ? "rotate-180" : ""
-                  }`}
-                />
-              </Link>
-
-              <AnimatePresence>
-                {openDropdown === "wellness" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.16 }}
-                    className="absolute left-0 top-full mt-1 w-76 rounded-2xl bg-[#FFFEFA] border border-[#1F3A2E]/12 shadow-xl p-2 z-50"
-                  >
-                    <div className="py-1">
-                      {WELLNESS_DROPDOWN.map((item) => (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={() => setOpenDropdown(null)}
-                          className="block px-3 py-2.5 rounded-xl hover:bg-[#F7F5EE] transition-colors"
-                        >
-                          <div className="text-sm font-semibold text-[#1E2421]">
-                            {item.label}
-                          </div>
-                          <div className="text-xs text-[#5E6661] mt-0.5">
-                            {item.description}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Medicines Dropdown */}
-            <div
-              className="relative py-2"
-              onMouseEnter={() => openMenu("rx")}
-              onMouseLeave={scheduleClose}
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenDropdown(openDropdown === "rx" ? null : "rx")
-                }
-                className={`flex items-center gap-1.5 py-1 border-b-2 transition-colors whitespace-nowrap ${
-                  openDropdown === "rx"
-                    ? "border-[#1F3A2E] text-[#1F3A2E] font-semibold"
-                    : "border-transparent hover:text-[#1F3A2E]"
-                }`}
-                aria-expanded={openDropdown === "rx"}
-                aria-haspopup="true"
-              >
-                <span>Medicines</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    openDropdown === "rx" ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              <AnimatePresence>
-                {openDropdown === "rx" && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 6 }}
-                    transition={{ duration: 0.16 }}
-                    className="absolute left-0 top-full mt-1 w-76 rounded-2xl bg-[#FFFEFA] border border-[#1F3A2E]/12 shadow-xl p-2 z-50"
-                  >
-                    <div className="py-1">
-                      {RX_DROPDOWN.map((item) => (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          onClick={() => setOpenDropdown(null)}
-                          className="block px-3 py-2.5 rounded-xl hover:bg-[#F7F5EE] transition-colors"
-                        >
-                          <div className="text-sm font-semibold text-[#1E2421]">
-                            {item.label}
-                          </div>
-                          <div className="text-xs text-[#5E6661] mt-0.5">
-                            {item.description}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <Link
-              href="/about"
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
-                pathname === "/about"
-                  ? "border-[#1F3A2E] text-[#1F3A2E] font-semibold"
-                  : "border-transparent hover:text-[#1F3A2E]"
-              }`}
-            >
-              About
-            </Link>
-
-            <Link
-              href="/contact"
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
-                pathname === "/contact"
-                  ? "border-[#1F3A2E] text-[#1F3A2E] font-semibold"
-                  : "border-transparent hover:text-[#1F3A2E]"
-              }`}
-            >
-              Contact
-            </Link>
-          </nav>
-
-          {/* Right Utility Actions (Search, Cart, and Account Button only) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Search */}
             <button
               type="button"
-              onClick={() => setIsSearchOpen(true)}
-              className="p-2 text-[#1E2421]/75 hover:text-[#1F3A2E] transition-colors rounded-full hover:bg-[#1F3A2E]/8"
-              aria-label="Search supplements and medicines"
-              title="Search products"
-              suppressHydrationWarning
-            >
-              <Search className="w-[18px] h-[18px]" />
-            </button>
-
-            {/* Cart Drawer Trigger */}
-            <button
-              type="button"
-              onClick={() => setIsCartOpen(true)}
-              className="relative p-2 text-[#1E2421]/75 hover:text-[#1F3A2E] transition-colors rounded-full hover:bg-[#1F3A2E]/8 flex items-center justify-center"
-              aria-label={`Shopping cart (${displayCartCount} items)`}
-              title="Open Cart"
-              suppressHydrationWarning
-            >
-              <ShoppingBag className="w-[18px] h-[18px]" />
-              <AnimatePresence>
-                {displayCartCount > 0 && (
-                  <motion.span
-                    key="cart-badge"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#1F3A2E] text-[#F7F5EE] text-[10px] font-bold flex items-center justify-center leading-none"
-                  >
-                    {displayCartCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-
-            {/* Primary CTA: Account Button */}
-            <Link
-              href="/account"
-              prefetch={false}
-              className="px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-[#F7F5EE] bg-[#1F3A2E] hover:bg-[#162B22] rounded-lg btn-primary shadow-xs flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <User className="w-3.5 h-3.5 hidden sm:inline" />
-              <span>Account</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+              onClick={() =>
+                setOpenDropdown(openDropdown === "wellness" ? null : "wellness")
+              }
+              aria-label="Toggle Daily Wellness menu"
+              aria-expanded={openDropdown === "wellness"}
+              aria-haspopup="true"
+              className="p-0.5 text-[#1C221F]/75 hover:text-[#1F3A2E] cursor-pointer"
+            ></button>
           </div>
+
+          {/* Medicines Dropdown */}
+          <div
+            className="relative py-2 flex items-center gap-1"
+            onMouseEnter={() => openMenu("medicines")}
+            onMouseLeave={scheduleClose}
+          >
+            <Link
+              href="/medicines"
+              onClick={() => setOpenDropdown(null)}
+              className={linkClass(
+                isMedicinesRoute || openDropdown === "medicines",
+              )}
+            >
+              Medicines
+            </Link>
+            <button
+              type="button"
+              onClick={() =>
+                setOpenDropdown(
+                  openDropdown === "medicines" ? null : "medicines",
+                )
+              }
+              aria-label="Toggle Medicines menu"
+              aria-expanded={openDropdown === "medicines"}
+              aria-haspopup="true"
+              className="p-0.5 text-[#1C221F]/75 hover:text-[#1F3A2E] cursor-pointer"
+            ></button>
+          </div>
+
+          <Link href="/about" className={linkClass(pathname === "/about")}>
+            About
+          </Link>
+
+          <Link href="/contact" className={linkClass(pathname === "/contact")}>
+            Contact
+          </Link>
+        </nav>
+
+        {/* Right Utility Actions */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(true)}
+            className="p-2 text-[#1C221F]/80 hover:text-[#1F3A2E] transition-colors rounded-md hover:bg-[#EFECE4] cursor-pointer"
+            aria-label="Search products"
+            title="Search products"
+            suppressHydrationWarning
+          >
+            <Search className="w-[18px] h-[18px]" />
+          </button>
+
+          <Link
+            href="/account"
+            prefetch={false}
+            className={`p-2 transition-colors rounded-md hover:bg-[#EFECE4] flex items-center justify-center ${
+              pathname.startsWith("/account")
+                ? "text-[#1F3A2E]"
+                : "text-[#1C221F]/80 hover:text-[#1F3A2E]"
+            }`}
+            aria-label="Account"
+            title="Account"
+          >
+            <User className="w-[18px] h-[18px]" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsCartOpen(true)}
+            className="relative p-2 text-[#1C221F]/80 hover:text-[#1F3A2E] transition-colors rounded-md hover:bg-[#EFECE4] flex items-center justify-center cursor-pointer"
+            aria-label={`Shopping cart (${displayCartCount} items)`}
+            title="Open Cart"
+            suppressHydrationWarning
+          >
+            <ShoppingBag className="w-[18px] h-[18px]" />
+            <AnimatePresence>
+              {displayCartCount > 0 && (
+                <motion.span
+                  key="cart-badge"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-sm bg-[#1F3A2E] text-[#F7F5EE] text-[10px] font-bold flex items-center justify-center leading-none"
+                >
+                  {displayCartCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
         </div>
       </div>
 
@@ -391,67 +328,61 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden border-t border-[#1F3A2E]/10 bg-[#FFFEFA] overflow-hidden"
+            className="lg:hidden border-t border-[#DCD8CC] bg-[#F7F5EE] overflow-hidden"
           >
-            <div className="px-4 py-5 space-y-5">
-              <div className="pb-3 border-b border-[#1F3A2E]/10">
-                <Link
-                  href="/shop"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#1F3A2E]"
-                >
-                  Shop All Products
-                </Link>
+            <div className="px-6 py-5 space-y-5">
+              <Link
+                href="/shop"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block py-1 text-sm font-medium text-[#1C221F] hover:text-[#1F3A2E]"
+              >
+                Shop All Products
+              </Link>
+
+              <div className="pt-2 border-t border-[#DCD8CC] space-y-1">
+                <div className="text-xs font-medium uppercase tracking-wider text-[#5C6460] mb-1">
+                  Daily Wellness
+                </div>
+                {WELLNESS_DROPDOWN.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-1.5 pl-2 text-sm text-[#1C221F] hover:text-[#1F3A2E]"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               </div>
 
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1F3A2E] mb-2">
-                  Daily Wellness (No Rx)
+              <div className="pt-2 border-t border-[#DCD8CC] space-y-1">
+                <div className="text-xs font-medium uppercase tracking-wider text-[#5C6460] mb-1">
+                  Medicines
                 </div>
-                <div className="space-y-1 pl-2">
-                  {WELLNESS_DROPDOWN.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-sm text-[#1E2421] hover:text-[#1F3A2E]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
+                {MEDICINES_DROPDOWN.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-1.5 pl-2 text-sm text-[#1C221F] hover:text-[#1F3A2E]"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
               </div>
 
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-800 mb-2">
-                  Medicines (Rx Required)
-                </div>
-                <div className="space-y-1 pl-2">
-                  {RX_DROPDOWN.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-2 text-sm text-[#1E2421] hover:text-[#1F3A2E]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-[#1F3A2E]/10 flex flex-col gap-2">
+              <div className="pt-2 border-t border-[#DCD8CC] flex flex-col gap-2">
                 <Link
                   href="/about"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2 text-sm font-medium text-[#1E2421]"
+                  className="py-1.5 text-sm font-medium text-[#1C221F]"
                 >
                   About
                 </Link>
                 <Link
                   href="/contact"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="py-2 text-sm font-medium text-[#1E2421]"
+                  className="py-1.5 text-sm font-medium text-[#1C221F]"
                 >
                   Contact
                 </Link>

@@ -202,3 +202,23 @@ html.twh-intro-active nav {
   transition: opacity var(--duration-nav) var(--ease-smooth),
               transform var(--duration-nav) var(--ease-smooth);
 }
+
+/* ─── Seamless Editorial Marquee Ticker ───────────────────── */
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}

@@ -8,52 +8,45 @@ export const Footer: React.FC = () => {
     <footer className="bg-[#1F3A2E] text-[#F7F5EE] pt-16 pb-10 border-t border-[#162B22]">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#F7F5EE]/15">
-          {/* Column 1: Brand Statement */}
+          {/* Brand Statement */}
           <div className="md:col-span-5 space-y-4">
             <div className="font-serif text-lg tracking-[0.14em] uppercase text-[#F7F5EE]">
               THE WELLNESS HOUSE
             </div>
             <p className="text-sm text-[#D4DFD9] max-w-sm leading-relaxed">
-              Thoughtfully formulated daily gummies and family nutrition,
-              alongside licensed prescription medicines—delivered with clinical
-              restraint and care.
+              Thoughtfully formulated daily nutrition for modern families.
             </p>
           </div>
 
-          {/* Columns 2-4 */}
+          {/* Clean Navigation Links */}
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[#CAD6BC] mb-4">
-                Shop
+                Daily Nutrition
               </h4>
               <ul className="space-y-2.5 text-sm text-[#E5EDE8]">
                 <li>
-                  <Link href="/shop" className="hover:text-white transition-colors">
-                    All 15 Formulations
+                  <Link
+                    href="/#daily-gummies"
+                    className="hover:text-white transition-colors"
+                  >
+                    Daily Gummies
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/daily-wellness"
+                    href="/#protein-recovery"
                     className="hover:text-white transition-colors"
                   >
-                    Daily Wellness
+                    Protein &amp; Recovery
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/daily-wellness?category=Gummies"
+                    href="/#routine"
                     className="hover:text-white transition-colors"
                   >
-                    Multivitamin Gummies
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/daily-wellness?category=Protein"
-                    className="hover:text-white transition-colors"
-                  >
-                    Family Proteins
+                    Daily Routine
                   </Link>
                 </li>
               </ul>
@@ -61,31 +54,23 @@ export const Footer: React.FC = () => {
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[#CAD6BC] mb-4">
-                Pharmacy &amp; Care
+                The House
               </h4>
               <ul className="space-y-2.5 text-sm text-[#E5EDE8]">
                 <li>
                   <Link
-                    href="/shop#prescription-medicines"
+                    href="/#our-standards"
                     className="hover:text-white transition-colors"
                   >
-                    Prescription Medicines (Rx)
+                    Our Standards
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/#prescription-concierge"
+                    href="/about"
                     className="hover:text-white transition-colors"
                   >
-                    Upload Prescription
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/account"
-                    className="hover:text-white transition-colors"
-                  >
-                    My Account &amp; Orders
+                    About Us
                   </Link>
                 </li>
                 <li>
@@ -93,7 +78,7 @@ export const Footer: React.FC = () => {
                     href="/contact"
                     className="hover:text-white transition-colors"
                   >
-                    Contact Pharmacy Team
+                    Contact
                   </Link>
                 </li>
               </ul>
@@ -101,20 +86,15 @@ export const Footer: React.FC = () => {
 
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[#CAD6BC] mb-4">
-                Company
+                Account &amp; Info
               </h4>
               <ul className="space-y-2.5 text-sm text-[#E5EDE8]">
                 <li>
-                  <Link href="/about" className="hover:text-white transition-colors">
-                    About Us
-                  </Link>
-                </li>
-                <li>
                   <Link
-                    href="/#our-standards"
+                    href="/account"
                     className="hover:text-white transition-colors"
                   >
-                    Our Standards
+                    My Account
                   </Link>
                 </li>
                 <li>
@@ -138,15 +118,13 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Regulatory Notice */}
+        {/* Clean Copyright Bar (No Rx disclaimers on homepage) */}
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#CAD6BC]/85">
-          <p>
-            Prescription medicines are dispensed strictly against a valid
-            doctor&apos;s prescription and verified by licensed pharmacists.
-          </p>
-          <span className="shrink-0">
-            © {new Date().getFullYear()} The Wellness House (thewellnesshouse.ca)
+          <span>
+            © {new Date().getFullYear()} The Wellness House
+            (thewellnesshouse.ca). All rights reserved.
           </span>
+          <span>100% Plant-Based &amp; Lab-Tested Daily Nutrition</span>
         </div>
       </div>
     </footer>
