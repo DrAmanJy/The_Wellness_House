@@ -14,17 +14,32 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   className = "",
 }) => {
   if (product.imageUrl) {
+    const secondary =
+      product.galleryImages && product.galleryImages.length > 1
+        ? product.galleryImages[1]
+        : null;
     return (
       <div
-        className={`relative w-full h-full bg-[#FBF9F4] flex items-center justify-center p-4 ${className}`}
+        className={`group/image relative w-full h-full bg-[#FBF9F4] flex items-center justify-center p-4 ${className}`}
       >
         <Image
           src={product.imageUrl}
           alt={product.title}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
-          className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+          className={`object-contain p-3 transition-all duration-500 group-hover/image:scale-105 ${
+            secondary ? "group-hover/image:opacity-0" : ""
+          }`}
         />
+        {secondary && (
+          <Image
+            src={secondary}
+            alt={`${product.title} alternate view`}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
+            className="object-contain p-3 opacity-0 transition-all duration-500 group-hover/image:opacity-100 group-hover/image:scale-105"
+          />
+        )}
       </div>
     );
   }

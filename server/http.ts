@@ -198,6 +198,7 @@ const server = createServer((req, res) => {
         "",
         "shop",
         "daily-wellness",
+        "medicines",
         "wellness",
         "rituals",
         "collections",
