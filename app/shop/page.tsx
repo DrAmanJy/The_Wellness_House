@@ -5,7 +5,7 @@ import { StorefrontCatalog } from "@/components/sections/StorefrontCatalog";
 export const metadata: Metadata = {
   title: "Shop All Supplements & Medicines (Rx) | The Wellness House",
   description:
-    "Browse all 15 daily multivitamin gummies, family protein powders, liver recovery tablets, and pharmacist-verified prescription medicines.",
+    "Browse our full catalog of daily multivitamin gummies, family protein powders, liver recovery tablets, and pharmacist-verified prescription medicines.",
   alternates: { canonical: "/shop" },
 };
 

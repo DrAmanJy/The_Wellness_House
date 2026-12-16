@@ -7,6 +7,9 @@ import { published, collectionProducts } from "@/server/modules/content/public";
 import { metadata } from "@/server/modules/content/seo";
 import { CinematicCategoryHero } from "@/components/video/CinematicCategoryHero";
 import { RitualCard } from "@/components/ritual-card";
+import { CollectionCatalogView } from "@/components/collection-catalog-view";
+import { getCollectionBySlug } from "@/data/collections";
+import { PRODUCTS_DATA } from "@/data/products";
 
 interface CollectionPageProps {
   params: Promise<{ slug: string }>;
@@ -16,11 +19,33 @@ export async function generateMetadata({
   params,
 }: CollectionPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const catalogCollection = getCollectionBySlug(slug);
+  if (catalogCollection) {
+    const title = `${catalogCollection.title} ${catalogCollection.serifItalicHighlight} | The Wellness House`;
+    return {
+      title,
+      description: catalogCollection.leadDescription,
+      alternates: { canonical: `/collections/${slug}` },
+    };
+  }
   return metadata(await published("collections", slug), `/collections/${slug}`);
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { slug } = await params;
+  const catalogCollection = getCollectionBySlug(slug);
+  if (catalogCollection) {
+    const matchingProducts = PRODUCTS_DATA.filter(
+      (p) => p.collectionSlug === catalogCollection.slug,
+    );
+    return (
+      <CollectionCatalogView
+        collection={catalogCollection}
+        products={matchingProducts}
+      />
+    );
+  }
+
   const record = await published("collections", slug);
   const film = record?.content.film;
 

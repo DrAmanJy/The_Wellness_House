@@ -38,7 +38,7 @@ export function WellnessProductDossier({
           </Link>
           <span className="text-[#DCD8CC]">/</span>
           <Link
-            href={isRx ? "/shop#prescription-medicines" : "/daily-wellness"}
+            href={isRx ? "/medicines" : "/daily-wellness"}
             className="hover:text-[#1F3A2E] transition-colors"
           >
             {isRx ? "Medicines (Rx)" : "Daily Wellness"}
